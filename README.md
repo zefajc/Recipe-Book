@@ -30,11 +30,32 @@ the internet, books, and your own notes.
 
 ```bash
 npm install
-npx prisma db push    # create the SQLite schema in prisma/dev.db
-npm run dev
+npm run setup        # creates prisma/dev.db with the schema (first time only)
+npm run dev          # http://localhost:3000
 ```
 
-Then open <http://localhost:3000>.
+For a faster, "production-like" run:
+
+```bash
+npm run build
+npm start            # http://localhost:3000
+```
+
+### Open it from your phone on the same WiFi
+
+Bind the server to all interfaces and visit `http://<your-computer-ip>:3000`
+from your phone (handy for Cook Mode in the kitchen):
+
+```bash
+npm run dev:lan      # or: npm run start:lan
+```
+
+Find your computer's IP with `ipconfig getifaddr en0` (macOS) or
+`hostname -I` (Linux). Both devices need to be on the same network.
+
+> **Where your data lives.** Recipes are stored in `prisma/dev.db`
+> and uploaded photos in `public/uploads/`. Back up those two paths
+> and you've backed up your entire recipe book.
 
 ## Notes on import
 
