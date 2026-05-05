@@ -7,7 +7,9 @@ the internet, books, and your own notes.
 
 - Next.js 14 (App Router) + TypeScript
 - Tailwind CSS
-- Prisma + SQLite (file-based, zero-infra)
+- Prisma + PostgreSQL (Neon free tier works great)
+- Vercel Blob for uploaded recipe photos (optional; falls back to local
+  filesystem in dev)
 
 ## Features
 
@@ -17,7 +19,7 @@ the internet, books, and your own notes.
 - Search across title, description, notes, and ingredients
 - Tag filter
 - Personal notes field for what you tweaked
-- Image upload (stored locally under `public/uploads/`) or external image URL
+- Image upload (stored on Vercel Blob in production, `public/uploads/` locally) or external image URL
 - Fork: duplicate a recipe to experiment without touching the original; lineage shown on both
 - Snapshots: capture the current state of a recipe with an optional label, restore later
 - Print / PDF: clean print-friendly layout (use the browser's "save as PDF")
@@ -26,36 +28,86 @@ the internet, books, and your own notes.
 - **Cook mode**: focused step-by-step view with screen wake-lock, big touch targets, parsed click-to-start timers ("bake for 25 minutes" → tap to run a countdown with beep + browser notification), and a finish flow that saves a cook log
 - **Cook log**: each cook can be logged with a rating, servings cooked, and notes. Stats surface on the recipe card, the recipe page, and a global `/cooked` page that shows the most-cooked recipes
 
-## Getting started
+## Local development
+
+You'll need a Postgres database. The simplest path is **[Neon](https://neon.tech)**'s
+free tier — sign up, create a project, and copy the connection string.
 
 ```bash
+cp .env.example .env
+# Edit .env: paste your DATABASE_URL from Neon. Leave BLOB_READ_WRITE_TOKEN
+# blank locally — image uploads will write to public/uploads/.
+
 npm install
-npm run setup        # creates prisma/dev.db with the schema (first time only)
+npm run setup        # runs prisma db push against your DATABASE_URL
 npm run dev          # http://localhost:3000
 ```
 
-For a faster, "production-like" run:
+Same-WiFi access from your phone (useful for Cook Mode):
 
 ```bash
-npm run build
-npm start            # http://localhost:3000
+npm run dev:lan      # http://<your-computer-ip>:3000
 ```
 
-### Open it from your phone on the same WiFi
+> **Pro tip — separate dev and prod data.** Neon has free database
+> branching: create a `dev` branch off `main` and use the dev branch's
+> connection string locally. That way local edits don't touch your
+> production data.
 
-Bind the server to all interfaces and visit `http://<your-computer-ip>:3000`
-from your phone (handy for Cook Mode in the kitchen):
+## Deploy to Vercel
 
-```bash
-npm run dev:lan      # or: npm run start:lan
+One-time setup (~10 minutes):
+
+1. **Create a Postgres database**
+   - [Neon](https://neon.tech) → New project → copy the connection string
+     (the pooled one is fine). This is your `DATABASE_URL`.
+   - Vercel Postgres also works; the connection string they give you is
+     drop-in compatible.
+
+2. **Push this repo to GitHub** (or GitLab/Bitbucket).
+
+3. **Import into Vercel**
+   - Vercel dashboard → "Add New" → "Project" → pick the repo.
+   - In the project settings, **add environment variables**:
+     - `DATABASE_URL` — the Postgres connection string from step 1.
+     - `BLOB_READ_WRITE_TOKEN` — leave empty for now; we'll fill it in
+       step 4.
+   - Click Deploy. The first build will run `prisma db push` to create
+     the tables, then build the Next.js app.
+
+4. **Enable image uploads with Vercel Blob**
+   - Vercel dashboard → your project → Storage → "Create" → Blob.
+   - Connect it to the project; Vercel auto-injects
+     `BLOB_READ_WRITE_TOKEN` into the environment.
+   - Trigger a redeploy (push a commit, or click "Redeploy" in the
+     Vercel UI). Image uploads will now go to Blob and be served from
+     a CDN URL.
+
+That's it. Subsequent deploys are automatic on every push to your
+default branch.
+
+### How deploys handle schema changes
+
+Vercel runs `npm run build:vercel`, which is:
+
+```
+prisma generate && prisma db push --skip-generate && next build
 ```
 
-Find your computer's IP with `ipconfig getifaddr en0` (macOS) or
-`hostname -I` (Linux). Both devices need to be on the same network.
+`prisma db push` applies any schema changes to the live database. For
+non-destructive changes (new columns, new tables) it just works. For
+destructive changes (column drops/renames), Prisma will fail the build
+loudly — run `prisma db push --accept-data-loss` from your machine
+once against the prod DB before pushing the commit.
 
-> **Where your data lives.** Recipes are stored in `prisma/dev.db`
-> and uploaded photos in `public/uploads/`. Back up those two paths
-> and you've backed up your entire recipe book.
+If you'd rather use formal migrations, replace `db push` with:
+
+```
+prisma migrate deploy
+```
+
+…and check `prisma/migrations/` into git after each schema change with
+`prisma migrate dev --name <description>`.
 
 ## Notes on import
 
