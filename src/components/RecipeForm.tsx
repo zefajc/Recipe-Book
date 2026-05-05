@@ -25,7 +25,7 @@ export function RecipeForm({
   submitLabel?: string;
 }) {
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} encType="multipart/form-data" className="space-y-6">
       <div className="card space-y-4">
         <div>
           <label className="label" htmlFor="title">Title</label>
@@ -129,10 +129,22 @@ export function RecipeForm({
             <input id="sourceName" name="sourceName" defaultValue={initial.sourceName ?? ""} className="input" placeholder="Cookbook title, blog name…" />
           </div>
         </div>
-        <div>
-          <label className="label" htmlFor="imageUrl">Image URL</label>
-          <input id="imageUrl" name="imageUrl" type="url" defaultValue={initial.imageUrl ?? ""} className="input" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="imageUrl">Image URL</label>
+            <input id="imageUrl" name="imageUrl" type="url" defaultValue={initial.imageUrl ?? ""} className="input" />
+          </div>
+          <div>
+            <label className="label" htmlFor="imageFile">Or upload an image</label>
+            <input id="imageFile" name="imageFile" type="file" accept="image/*" className="input file:mr-3 file:rounded file:border-0 file:bg-ink/10 file:px-3 file:py-1 file:text-sm" />
+          </div>
         </div>
+        {initial.imageUrl ? (
+          <div className="text-xs text-ink/60">
+            Current image: <a href={initial.imageUrl} target="_blank" rel="noreferrer" className="underline">{initial.imageUrl}</a>
+            <span className="ml-1">— uploading a new file replaces it.</span>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex justify-end gap-2">

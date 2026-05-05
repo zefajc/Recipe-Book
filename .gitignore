@@ -8,3 +8,7 @@ dist
 .DS_Store
 prisma/dev.db
 prisma/dev.db-journal
+
+# Locally uploaded recipe images (keep the dir, ignore contents)
+public/uploads/*
+!public/uploads/.gitkeep

@@ -8,21 +8,36 @@ datasource db {
 }
 
 model Recipe {
-  id           String       @id @default(cuid())
-  title        String
-  description  String?
-  sourceUrl    String?
-  sourceName   String?
-  imageUrl     String?
-  servings     Int          @default(1)
-  prepMinutes  Int?
-  cookMinutes  Int?
-  notes        String?
-  ingredients  Ingredient[]
-  steps        Step[]
-  tags         RecipeTag[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  id            String           @id @default(cuid())
+  title         String
+  description   String?
+  sourceUrl     String?
+  sourceName    String?
+  imageUrl      String?
+  servings      Int              @default(1)
+  prepMinutes   Int?
+  cookMinutes   Int?
+  notes         String?
+  ingredients   Ingredient[]
+  steps         Step[]
+  tags          RecipeTag[]
+  snapshots     RecipeSnapshot[]
+  forkedFromId  String?
+  forkedFrom    Recipe?          @relation("RecipeForks", fields: [forkedFromId], references: [id], onDelete: SetNull)
+  forks         Recipe[]         @relation("RecipeForks")
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model RecipeSnapshot {
+  id        String   @id @default(cuid())
+  recipeId  String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  label     String?
+  data      String
+  createdAt DateTime @default(now())
+
+  @@index([recipeId])
 }
 
 model Ingredient {

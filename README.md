@@ -17,6 +17,12 @@ the internet, books, and your own notes.
 - Search across title, description, notes, and ingredients
 - Tag filter
 - Personal notes field for what you tweaked
+- Image upload (stored locally under `public/uploads/`) or external image URL
+- Fork: duplicate a recipe to experiment without touching the original; lineage shown on both
+- Snapshots: capture the current state of a recipe with an optional label, restore later
+- Print / PDF: clean print-friendly layout (use the browser's "save as PDF")
+- Markdown export: download any recipe as a `.md` file
+- Shopping list: pick recipes (with per-recipe servings overrides), auto-aggregate ingredients across them, check items off as you shop
 
 ## Getting started
 
