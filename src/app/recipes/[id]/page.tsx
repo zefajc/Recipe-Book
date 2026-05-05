@@ -9,6 +9,7 @@ import {
   restoreSnapshotAction,
   saveSnapshotAction,
 } from "@/lib/recipes";
+import { deleteCookLogAction, logCookAction } from "@/lib/cookLog";
 
 function formatDate(d: Date): string {
   return d.toLocaleString(undefined, {
@@ -30,6 +31,7 @@ export default async function RecipePage({ params }: { params: { id: string } })
       forkedFrom: true,
       forks: { orderBy: { createdAt: "desc" } },
       snapshots: { orderBy: { createdAt: "desc" } },
+      cookLogs: { orderBy: { cookedAt: "desc" } },
     },
   });
   if (!recipe) notFound();
@@ -37,6 +39,13 @@ export default async function RecipePage({ params }: { params: { id: string } })
   const deleteWithId = deleteRecipeAction.bind(null, recipe.id);
   const forkWithId = forkRecipeAction.bind(null, recipe.id);
   const saveSnapshotWithId = saveSnapshotAction.bind(null, recipe.id);
+  const logCookWithId = logCookAction.bind(null, recipe.id);
+
+  const ratedLogs = recipe.cookLogs.filter((l) => l.rating != null);
+  const avgRating =
+    ratedLogs.length > 0
+      ? ratedLogs.reduce((sum, l) => sum + (l.rating ?? 0), 0) / ratedLogs.length
+      : null;
 
   return (
     <article className="space-y-8">
@@ -49,6 +58,7 @@ export default async function RecipePage({ params }: { params: { id: string } })
             )}
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link href={`/recipes/${recipe.id}/cook`} className="btn-primary">Cook</Link>
             <Link href={`/recipes/${recipe.id}/print`} className="btn-ghost">Print / PDF</Link>
             <a href={`/recipes/${recipe.id}/markdown`} className="btn-ghost">Markdown</a>
             <form action={forkWithId}>
@@ -154,6 +164,85 @@ export default async function RecipePage({ params }: { params: { id: string } })
           <p className="whitespace-pre-wrap leading-relaxed text-ink/80">{recipe.notes}</p>
         </section>
       )}
+
+      <section className="card">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">
+            Cook log
+          </h2>
+          <p className="text-xs text-ink/60">
+            Cooked {recipe.cookLogs.length} time{recipe.cookLogs.length === 1 ? "" : "s"}
+            {avgRating != null
+              ? ` · avg ${avgRating.toFixed(1)} ★ across ${ratedLogs.length}`
+              : ""}
+          </p>
+        </div>
+        <form action={logCookWithId} className="grid grid-cols-1 gap-2 md:grid-cols-[7rem_5rem_1fr_auto]">
+          <input type="hidden" name="next" value={`/recipes/${recipe.id}`} />
+          <select name="rating" defaultValue="" className="input">
+            <option value="">No rating</option>
+            <option value="1">★☆☆☆☆</option>
+            <option value="2">★★☆☆☆</option>
+            <option value="3">★★★☆☆</option>
+            <option value="4">★★★★☆</option>
+            <option value="5">★★★★★</option>
+          </select>
+          <input
+            type="number"
+            min={1}
+            name="servings"
+            defaultValue={recipe.servings}
+            className="input"
+            aria-label="Servings cooked"
+          />
+          <input
+            type="text"
+            name="notes"
+            placeholder="Notes (e.g. cut sugar by half, used buttermilk)"
+            className="input"
+          />
+          <button type="submit" className="btn-ghost">Log cook</button>
+        </form>
+        {recipe.cookLogs.length === 0 ? (
+          <p className="mt-4 text-sm text-ink/50">
+            No cooks logged yet. Use the form above or finish via Cook mode.
+          </p>
+        ) : (
+          <ul className="mt-4 divide-y divide-ink/10">
+            {recipe.cookLogs.map((log) => {
+              const remove = deleteCookLogAction.bind(null, log.id);
+              return (
+                <li key={log.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="font-mono tabular-nums text-ink/60">
+                      {formatDate(log.cookedAt)}
+                    </span>
+                    {log.rating != null && (
+                      <span className="text-accent">
+                        {"★".repeat(log.rating)}
+                        <span className="text-ink/20">{"★".repeat(5 - log.rating)}</span>
+                      </span>
+                    )}
+                    {log.servings ? (
+                      <span className="text-ink/60">· {log.servings} servings</span>
+                    ) : null}
+                    {log.notes && <span className="text-ink/80">— {log.notes}</span>}
+                  </div>
+                  <form action={remove}>
+                    <button
+                      className="text-xs text-ink/50 underline hover:text-red-700"
+                      type="submit"
+                      formNoValidate
+                    >
+                      delete
+                    </button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       <section className="card">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink/60">

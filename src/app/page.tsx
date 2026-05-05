@@ -27,7 +27,10 @@ export default async function HomePage({
         tag ? { tags: { some: { tag: { name: tag } } } } : {},
       ],
     },
-    include: { tags: { include: { tag: true } } },
+    include: {
+      tags: { include: { tag: true } },
+      cookLogs: { select: { rating: true } },
+    },
     orderBy: { updatedAt: "desc" },
   });
 
@@ -106,6 +109,18 @@ export default async function HomePage({
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink/60">
                   {r.sourceName && <span>· {r.sourceName}</span>}
                   {r.servings ? <span>· serves {r.servings}</span> : null}
+                  {r.cookLogs.length > 0 && (() => {
+                    const rated = r.cookLogs.filter((l) => l.rating != null);
+                    const avg = rated.length
+                      ? rated.reduce((sum, l) => sum + (l.rating ?? 0), 0) / rated.length
+                      : null;
+                    return (
+                      <span>
+                        · cooked {r.cookLogs.length}×
+                        {avg != null ? ` · ${avg.toFixed(1)}★` : ""}
+                      </span>
+                    );
+                  })()}
                   {r.tags.map((rt) => (
                     <span key={rt.tagId} className="tag-pill">{rt.tag.name}</span>
                   ))}

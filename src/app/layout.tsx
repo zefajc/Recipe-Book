@@ -18,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav className="flex items-center gap-2 text-sm">
               <Link href="/" className="btn-ghost">All recipes</Link>
+              <Link href="/cooked" className="btn-ghost">Cook log</Link>
               <Link href="/shopping-list" className="btn-ghost">Shopping list</Link>
               <Link href="/recipes/new" className="btn-ghost">New</Link>
               <Link href="/import" className="btn-primary">Import from URL</Link>

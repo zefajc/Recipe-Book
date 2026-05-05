@@ -23,6 +23,8 @@ the internet, books, and your own notes.
 - Print / PDF: clean print-friendly layout (use the browser's "save as PDF")
 - Markdown export: download any recipe as a `.md` file
 - Shopping list: pick recipes (with per-recipe servings overrides), auto-aggregate ingredients across them, check items off as you shop
+- **Cook mode**: focused step-by-step view with screen wake-lock, big touch targets, parsed click-to-start timers ("bake for 25 minutes" → tap to run a countdown with beep + browser notification), and a finish flow that saves a cook log
+- **Cook log**: each cook can be logged with a rating, servings cooked, and notes. Stats surface on the recipe card, the recipe page, and a global `/cooked` page that shows the most-cooked recipes
 
 ## Getting started
 
